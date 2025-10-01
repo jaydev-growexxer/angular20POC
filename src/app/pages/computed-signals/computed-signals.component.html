@@ -1,0 +1,345 @@
+<div class="concept-page">
+  <header class="page-header">
+    <a routerLink="/" class="back-link">← Back to Home</a>
+    <h1>🧮 Computed Signals</h1>
+    <p class="lead">Derive values from signals with automatic dependency tracking</p>
+  </header>
+
+  <section class="theory-section">
+    <h2>📚 What are Computed Signals?</h2>
+    <div class="content-block">
+      <p>
+        Computed signals are derived values that automatically update when their dependencies change. 
+        They are memoized and only recalculate when necessary, providing excellent performance.
+      </p>
+      
+      <h3>Key Concepts</h3>
+      <ul>
+        <li><strong>Automatic Dependencies:</strong> Computed signals track which signals they use</li>
+        <li><strong>Memoization:</strong> Values are cached and only recomputed when dependencies change</li>
+        <li><strong>Lazy Evaluation:</strong> Only computed when someone reads the value</li>
+        <li><strong>Type Safe:</strong> Full TypeScript support with type inference</li>
+        <li><strong>Read-only:</strong> Cannot be directly modified, only computed from sources</li>
+      </ul>
+
+      <h3>Creating Computed Signals</h3>
+      <pre><code>import &#123; signal, computed &#125; from '@angular/core';
+
+const firstName = signal('John');
+const lastName = signal('Doe');
+
+// Computed signal automatically tracks firstName and lastName
+const fullName = computed(() => `$&#123;firstName()&#125; $&#123;lastName()&#125;`);
+
+console.log(fullName()); // "John Doe"
+
+// Update source signal
+firstName.set('Jane');
+console.log(fullName()); // "Jane Doe" - automatically updated!</code></pre>
+
+      <h3>Benefits</h3>
+      <ul>
+        <li>✅ <strong>Automatic Updates:</strong> No manual subscription management</li>
+        <li>✅ <strong>Performance:</strong> Memoized and only recomputed when needed</li>
+        <li>✅ <strong>Clean Code:</strong> Declarative derived state</li>
+        <li>✅ <strong>Type Safety:</strong> Full TypeScript inference</li>
+        <li>✅ <strong>No Memory Leaks:</strong> No subscriptions to clean up</li>
+      </ul>
+
+      <h3>Common Use Cases</h3>
+      <ul>
+        <li>Formatting display values</li>
+        <li>Filtering and mapping arrays</li>
+        <li>Form validation status</li>
+        <li>Calculations (totals, averages, etc.)</li>
+        <li>Combining multiple signals</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <h2>🎮 Interactive Demos</h2>
+
+    <!-- Demo 1: Basic Computed -->
+    <div class="demo-card">
+      <h3>Demo 1: Basic Computed Signal</h3>
+      <p class="demo-description">
+        Combine two signals into a computed full name that updates automatically.
+      </p>
+      
+      <div class="demo-content">
+        <div class="result-display">
+          <div><strong>Full Name:</strong> {{ fullName() }}</div>
+        </div>
+        
+        <div class="form-group">
+          <label>First Name:</label>
+          <input 
+            type="text" 
+            [value]="firstName()" 
+            (input)="updateFirstName($event)"
+            class="input-field"
+          />
+        </div>
+        
+        <div class="form-group">
+          <label>Last Name:</label>
+          <input 
+            type="text" 
+            [value]="lastName()" 
+            (input)="updateLastName($event)"
+            class="input-field"
+          />
+        </div>
+      </div>
+
+      <div class="code-block">
+        <pre><code>firstName = signal('John');
+lastName = signal('Doe');
+
+// Computed automatically tracks dependencies
+fullName = computed(() => `$&#123;this.firstName()&#125; $&#123;this.lastName()&#125;`);</code></pre>
+      </div>
+    </div>
+
+    <!-- Demo 2: Shopping Cart -->
+    <div class="demo-card">
+      <h3>Demo 2: Shopping Cart with Multiple Computed Values</h3>
+      <p class="demo-description">
+        Complex calculations with multiple computed signals derived from a single cart state.
+      </p>
+      
+      <div class="demo-content">
+        <div class="result-display">
+          <div><strong>Items in Cart:</strong> {{ itemCount() }}</div>
+          <div><strong>Subtotal:</strong> ${{ subtotal().toFixed(2) }}</div>
+          <div><strong>Tax (10%):</strong> ${{ tax().toFixed(2) }}</div>
+          <div><strong>Total:</strong> ${{ total().toFixed(2) }}</div>
+        </div>
+
+        <div class="cart-items">
+          @for (item of cart(); track item.id) {
+            <div class="cart-item">
+              <div class="item-info">
+                <strong>{{ item.name }}</strong>
+                <span>${{ item.price }}</span>
+              </div>
+              <div class="item-controls">
+                <button class="btn-small btn-danger" (click)="updateQuantity(item.id, -1)">-</button>
+                <span class="quantity">{{ item.quantity }}</span>
+                <button class="btn-small btn-success" (click)="updateQuantity(item.id, 1)">+</button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="code-block">
+        <pre><code>cart = signal&lt;CartItem[]&gt;([...]);
+
+// Multiple computed signals from same source
+subtotal = computed(() => 
+  this.cart().reduce((sum, item) => sum + (item.price * item.quantity), 0)
+);
+
+tax = computed(() => this.subtotal() * 0.1);
+total = computed(() => this.subtotal() + this.tax());
+itemCount = computed(() => 
+  this.cart().reduce((sum, item) => sum + item.quantity, 0)
+);</code></pre>
+      </div>
+    </div>
+
+    <!-- Demo 3: Form Validation -->
+    <div class="demo-card">
+      <h3>Demo 3: Form Validation with Computed</h3>
+      <p class="demo-description">
+        Use computed signals for reactive form validation without complex RxJS operators.
+      </p>
+      
+      <div class="demo-content">
+        <div class="form-group">
+          <label>Email:</label>
+          <input 
+            type="email" 
+            [value]="email()" 
+            (input)="updateEmail($event)"
+            class="input-field"
+            [class.valid]="isEmailValid() && email().length > 0"
+            [class.invalid]="!isEmailValid() && email().length > 0"
+          />
+          @if (email().length > 0) {
+            <div class="validation-message" [class.success]="isEmailValid()" [class.error]="!isEmailValid()">
+              {{ isEmailValid() ? '✓ Valid email' : '✗ Invalid email format' }}
+            </div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label>Password (min 8 chars, 1 uppercase, 1 number):</label>
+          <input 
+            type="password" 
+            [value]="password()" 
+            (input)="updatePassword($event)"
+            class="input-field"
+            [class.valid]="isPasswordStrong() && password().length > 0"
+            [class.invalid]="!isPasswordStrong() && password().length > 0"
+          />
+          @if (password().length > 0) {
+            <div class="validation-message" [class.success]="isPasswordStrong()" [class.error]="!isPasswordStrong()">
+              {{ isPasswordStrong() ? '✓ Strong password' : '✗ Password too weak' }}
+            </div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label>Confirm Password:</label>
+          <input 
+            type="password" 
+            [value]="confirmPassword()" 
+            (input)="updateConfirmPassword($event)"
+            class="input-field"
+            [class.valid]="passwordsMatch()"
+            [class.invalid]="!passwordsMatch() && confirmPassword().length > 0"
+          />
+          @if (confirmPassword().length > 0) {
+            <div class="validation-message" [class.success]="passwordsMatch()" [class.error]="!passwordsMatch()">
+              {{ passwordsMatch() ? '✓ Passwords match' : '✗ Passwords do not match' }}
+            </div>
+          }
+        </div>
+
+        <div class="result-display">
+          <strong>Form Status:</strong> 
+          @if (isFormValid()) {
+            <span>✅ Valid - Ready to submit!</span>
+          } @else {
+            <span>❌ Invalid - Please fix errors</span>
+          }
+        </div>
+      </div>
+
+      <div class="code-block">
+        <pre><code>email = signal('');
+password = signal('');
+confirmPassword = signal('');
+
+isEmailValid = computed(() => &#123;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(this.email());
+&#125;);
+
+isPasswordStrong = computed(() => &#123;
+  const pass = this.password();
+  return pass.length >= 8 && /[A-Z]/.test(pass) && /[0-9]/.test(pass);
+&#125;);
+
+passwordsMatch = computed(() => 
+  this.password() === this.confirmPassword()
+);
+
+isFormValid = computed(() => 
+  this.isEmailValid() && this.isPasswordStrong() && this.passwordsMatch()
+);</code></pre>
+      </div>
+    </div>
+
+    <!-- Demo 4: Temperature Converter -->
+    <div class="demo-card">
+      <h3>Demo 4: Temperature Converter</h3>
+      <p class="demo-description">
+        Convert temperature units automatically using computed signals.
+      </p>
+      
+      <div class="demo-content">
+        <div class="form-group">
+          <label>Celsius:</label>
+          <input 
+            type="number" 
+            [value]="celsius()" 
+            (input)="updateCelsius($event)"
+            class="input-field"
+          />
+        </div>
+
+        <div class="result-display">
+          <div><strong>Celsius:</strong> {{ celsius().toFixed(2) }}°C</div>
+          <div><strong>Fahrenheit:</strong> {{ fahrenheit().toFixed(2) }}°F</div>
+          <div><strong>Kelvin:</strong> {{ kelvin().toFixed(2) }}K</div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <pre><code>celsius = signal(0);
+fahrenheit = computed(() => (this.celsius() * 9/5) + 32);
+kelvin = computed(() => this.celsius() + 273.15);</code></pre>
+      </div>
+    </div>
+
+    <!-- Demo 5: Task Progress -->
+    <div class="demo-card">
+      <h3>Demo 5: Task Manager with Progress</h3>
+      <p class="demo-description">
+        Track task completion with computed statistics.
+      </p>
+      
+      <div class="demo-content">
+        <div class="result-display">
+          <div><strong>Progress:</strong> {{ progress().toFixed(0) }}%</div>
+          <div><strong>Completed:</strong> {{ completedTasks().length }} / {{ tasks().length }}</div>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="progress()"></div>
+          </div>
+        </div>
+
+        <div class="task-list">
+          @for (task of tasks(); track task.id) {
+            <div class="task-item" [class.completed]="task.completed">
+              <input 
+                type="checkbox" 
+                [checked]="task.completed" 
+                (change)="toggleTask(task.id)"
+              />
+              <span>{{ task.title }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="code-block">
+        <pre><code>tasks = signal([...]);
+
+completedTasks = computed(() => 
+  this.tasks().filter(task => task.completed)
+);
+
+pendingTasks = computed(() => 
+  this.tasks().filter(task => !task.completed)
+);
+
+progress = computed(() => 
+  this.tasks().length > 0 
+    ? (this.completedTasks().length / this.tasks().length) * 100 
+    : 0
+);</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="summary-section">
+    <h2>📝 Key Takeaways</h2>
+    <div class="content-block">
+      <ul class="takeaways-list">
+        <li>Computed signals derive values from other signals automatically</li>
+        <li>They are <strong>memoized</strong> - only recalculate when dependencies change</li>
+        <li>Use <code>computed(() => ...)</code> to create derived state</li>
+        <li>Computed signals are <strong>read-only</strong> - you cannot set their value directly</li>
+        <li>Perfect for calculations, filtering, mapping, and validation</li>
+        <li>More performant than recalculating in templates or using getters</li>
+        <li>Combine multiple signals without complex RxJS operators</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+

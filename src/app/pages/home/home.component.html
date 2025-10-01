@@ -1,0 +1,36 @@
+<div class="home-container">
+  <header class="hero">
+    <h1 class="title">Angular 18+ Concepts POC</h1>
+    <p class="subtitle">
+      Learn Angular's latest features with interactive examples and comprehensive explanations
+    </p>
+    <div class="version-badge">Angular 20.1.0</div>
+  </header>
+
+  <section class="concepts-grid">
+    @for (concept of concepts; track concept.route) {
+      <a [routerLink]="concept.route" class="concept-card" [style.border-color]="concept.color">
+        <div class="card-icon" [style.background]="concept.color">
+          {{ concept.icon }}
+        </div>
+        <h2 class="card-title">{{ concept.title }}</h2>
+        <p class="card-description">{{ concept.description }}</p>
+        <div class="card-arrow">→</div>
+      </a>
+    }
+  </section>
+
+  <footer class="info-section">
+    <div class="info-card">
+      <h3>📚 What You'll Learn</h3>
+      <ul>
+        <li>Comprehensive theory from beginner to advanced</li>
+        <li>Working demos for each concept</li>
+        <li>Real-world use cases and best practices</li>
+        <li>Interactive examples you can experiment with</li>
+      </ul>
+    </div>
+  </footer>
+</div>
+
+

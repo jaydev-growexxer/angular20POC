@@ -1,0 +1,235 @@
+<div class="concept-page">
+  <header class="page-header">
+    <a routerLink="/" class="back-link">← Back to Home</a>
+    <h1>⚡ Effects</h1>
+    <p class="lead">React to signal changes with side effects</p>
+  </header>
+
+  <section class="theory-section">
+    <h2>📚 What are Effects?</h2>
+    <div class="content-block">
+      <p>
+        Effects are functions that run automatically whenever their signal dependencies change. 
+        They are perfect for synchronizing signals with external systems like local storage, 
+        APIs, or DOM manipulation.
+      </p>
+      
+      <h3>Key Concepts</h3>
+      <ul>
+        <li><strong>Automatic Execution:</strong> Effects run when their dependencies change</li>
+        <li><strong>Side Effects:</strong> Perfect for operations outside Angular's reactive system</li>
+        <li><strong>Dependency Tracking:</strong> Automatically tracks which signals are used</li>
+        <li><strong>Runs in Constructor:</strong> Set up once and forget</li>
+      </ul>
+
+      <h3>Creating Effects</h3>
+      <pre><code>import &#123; effect &#125; from '@angular/core';
+
+constructor() &#123;
+  effect(() => &#123;
+    const count = this.count(); // Dependency
+    console.log('Count changed:', count);
+  &#125;);
+&#125;</code></pre>
+
+      <h3>Common Use Cases</h3>
+      <ul>
+        <li>Saving state to localStorage</li>
+        <li>Logging and analytics</li>
+        <li>Synchronizing with external APIs</li>
+        <li>DOM manipulation</li>
+        <li>Triggering side effects</li>
+      </ul>
+
+      <h3>Important Notes</h3>
+      <div class="info-box warning">
+        <strong>⚠️ Warning:</strong> Effects should not modify signals directly. Use them only for side effects.
+      </div>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <h2>🎮 Interactive Demos</h2>
+
+    <!-- Demo 1 -->
+    <div class="demo-card">
+      <h3>Demo 1: Logging Effect</h3>
+      <p class="demo-description">
+        Watch as effects automatically log every change to the count signal.
+      </p>
+      
+      <div class="demo-content">
+        <div class="result-display">
+          <strong>Current Count:</strong> {{ count() }}
+        </div>
+        
+        <div class="button-group">
+          <button class="btn btn-danger" (click)="decrement()">-</button>
+          <button class="btn btn-primary" (click)="increment()">+</button>
+          <button class="btn btn-secondary" (click)="reset()">Reset</button>
+          <button class="btn btn-secondary" (click)="clearLogs()">Clear Logs</button>
+        </div>
+
+        <div class="logs-container">
+          <strong>Effect Logs:</strong>
+          @for (log of logs(); track $index) {
+            <div class="log-entry">{{ log }}</div>
+          } @empty {
+            <div class="log-entry">No logs yet...</div>
+          }
+        </div>
+      </div>
+
+      <div class="code-block">
+        <pre><code>constructor() &#123;
+  effect(() => &#123;
+    const currentCount = this.count();
+    console.log('Count changed to:', currentCount);
+    // This runs automatically whenever count() changes!
+  &#125;);
+&#125;</code></pre>
+      </div>
+    </div>
+
+    <!-- Demo 2 -->
+    <div class="demo-card">
+      <h3>Demo 2: Auto-Save Effect</h3>
+      <p class="demo-description">
+        Form data is automatically saved to localStorage whenever you type.
+      </p>
+      
+      <div class="demo-content">
+        <div class="result-display">
+          <div><strong>Save Status:</strong> 
+            @switch (saveStatus()) {
+              @case ('saving') { <span>💾 Saving...</span> }
+              @case ('saved') { <span>✅ Saved!</span> }
+              @default { <span>⏸️ Idle</span> }
+            }
+          </div>
+          <div><strong>Last Saved:</strong> {{ lastSaved() }}</div>
+        </div>
+
+        <div class="form-group">
+          <label>Name:</label>
+          <input 
+            type="text" 
+            [value]="formData().name" 
+            (input)="updateName($event)"
+            class="input-field"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Email:</label>
+          <input 
+            type="email" 
+            [value]="formData().email" 
+            (input)="updateEmail($event)"
+            class="input-field"
+          />
+        </div>
+      </div>
+
+      <div class="code-block">
+        <pre><code>constructor() &#123;
+  effect(() => &#123;
+    const data = this.formData();
+    // Auto-save to localStorage whenever formData changes
+    localStorage.setItem('formData', JSON.stringify(data));
+  &#125;);
+&#125;</code></pre>
+      </div>
+    </div>
+
+    <!-- Demo 3 -->
+    <div class="demo-card">
+      <h3>Demo 3: Theme Persistence</h3>
+      <p class="demo-description">
+        Theme preference is automatically saved and persisted across page reloads.
+      </p>
+      
+      <div class="demo-content">
+        <div class="result-display">
+          <div><strong>Current Theme:</strong> {{ theme() === 'light' ? '☀️ Light' : '🌙 Dark' }}</div>
+        </div>
+
+        <button class="btn btn-primary" (click)="toggleTheme()">
+          Toggle Theme (Current: {{ theme() }})
+        </button>
+      </div>
+
+      <div class="code-block">
+        <pre><code>constructor() &#123;
+  effect(() => &#123;
+    const currentTheme = this.theme();
+    localStorage.setItem('theme', currentTheme);
+    document.body.setAttribute('data-theme', currentTheme);
+  &#125;);
+&#125;</code></pre>
+      </div>
+    </div>
+
+    <!-- Demo 4 -->
+    <div class="demo-card">
+      <h3>Demo 4: Search Effect</h3>
+      <p class="demo-description">
+        Search results automatically update as you type.
+      </p>
+      
+      <div class="demo-content">
+        <div class="form-group">
+          <label>Search (min 3 characters):</label>
+          <input 
+            type="text" 
+            [value]="searchTerm()" 
+            (input)="updateSearch($event)"
+            placeholder="Try 'app', 'ban', 'che'..."
+            class="input-field"
+          />
+        </div>
+
+        <div class="result-display">
+          <strong>Results ({{ searchResults().length }}):</strong>
+          @for (result of searchResults(); track result) {
+            <div class="search-result">🔍 {{ result }}</div>
+          } @empty {
+            @if (searchTerm().length > 0) {
+              <div>No results found</div>
+            } @else {
+              <div>Type to search...</div>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="code-block">
+        <pre><code>constructor() &#123;
+  effect(() => &#123;
+    const term = this.searchTerm();
+    if (term.length > 2) &#123;
+      // Perform search when signal changes
+      this.performSearch(term);
+    &#125;
+  &#125;);
+&#125;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="summary-section">
+    <h2>📝 Key Takeaways</h2>
+    <div class="content-block">
+      <ul class="takeaways-list">
+        <li>Effects run automatically when their signal dependencies change</li>
+        <li>Use <code>effect(() => ...)</code> in the constructor</li>
+        <li>Perfect for side effects like localStorage, logging, analytics</li>
+        <li>Automatically tracks signal dependencies</li>
+        <li>Do not modify signals inside effects - use for side effects only</li>
+        <li>Cleaner than manual subscriptions or lifecycle hooks for many cases</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+

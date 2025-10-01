@@ -1,0 +1,267 @@
+<div class="concept-page">
+  <header class="page-header">
+    <a routerLink="/" class="back-link">← Back to Home</a>
+    <h1>📥 Input Signals</h1>
+    <p class="lead">Type-safe component inputs with signal-based reactivity</p>
+  </header>
+
+  <section class="theory-section">
+    <h2>📚 What are Input Signals?</h2>
+    <div class="content-block">
+      <p>
+        Input signals are a modern way to define component inputs using the signal API. 
+        They provide type safety, better developer experience, and seamless integration with signals.
+      </p>
+      
+      <h3>Key Concepts</h3>
+      <ul>
+        <li><strong>Signal-based Inputs:</strong> Component inputs as signals</li>
+        <li><strong>Type Safety:</strong> Required vs optional inputs</li>
+        <li><strong>Two-way Binding:</strong> Using model() for bidirectional data flow</li>
+        <li><strong>Computed from Inputs:</strong> Derive values from input signals</li>
+      </ul>
+
+      <h3>input() vs @Input()</h3>
+      
+      <h4>Old Way (@Input):</h4>
+      <pre><code>@Component(&#123;...&#125;)
+export class UserCard &#123;
+  @Input() name!: string;
+  @Input() email?: string;
+  @Input() age: number = 0;
+&#125;</code></pre>
+
+      <h4>New Way (input()):</h4>
+      <pre><code>@Component(&#123;...&#125;)
+export class UserCard &#123;
+  // Required input
+  name = input.required&lt;string&gt;();
+  
+  // Optional input with default
+  email = input&lt;string&gt;('no-email@example.com');
+  
+  // Optional input
+  age = input&lt;number&gt;(0);
+&#125;</code></pre>
+
+      <h3>Benefits of Input Signals</h3>
+      <ul>
+        <li>✅ <strong>Type Safety:</strong> Required inputs are enforced at compile time</li>
+        <li>✅ <strong>Reactive:</strong> Works seamlessly with computed() and effect()</li>
+        <li>✅ <strong>Immutable:</strong> Read-only by default</li>
+        <li>✅ <strong>Better DX:</strong> Cleaner syntax, better IDE support</li>
+      </ul>
+
+      <h3>The model() Signal</h3>
+      <p>
+        <code>model()</code> creates a two-way bindable input signal, replacing <code>[(ngModel)]</code> pattern:
+      </p>
+      
+      <pre><code>// Parent component
+&lt;app-counter [(count)]="parentCount" /&gt;
+
+// Child component
+export class CounterComponent &#123;
+  count = model.required&lt;number&gt;();
+  
+  increment() &#123;
+    this.count.update(v => v + 1); // Updates parent!
+  &#125;
+&#125;</code></pre>
+
+      <h3>Using Input Signals in Templates</h3>
+      <pre><code>&lt;div&gt;
+  &lt;!-- Call as function, just like regular signals --&gt;
+  &lt;h1&gt;Hello, {{ '{{' }} name() {{ '}}' }}!&lt;/h1&gt;
+  &lt;p&gt;Email: {{ '{{' }} email() {{ '}}' }}&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <h2>🎮 Interactive Demos</h2>
+
+    <!-- Demo 1 -->
+    <div class="demo-card">
+      <h3>Demo 1: Basic Input Signals</h3>
+      <p class="demo-description">
+        Pass data to child component using input signals.
+      </p>
+      
+      <div class="demo-content">
+        <div class="form-group">
+          <label>Name:</label>
+          <input 
+            type="text" 
+            [value]="userName" 
+            (input)="updateUserName($event)"
+            class="input-field"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Email:</label>
+          <input 
+            type="email" 
+            [value]="userEmail" 
+            (input)="updateUserEmail($event)"
+            class="input-field"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Age:</label>
+          <input 
+            type="number" 
+            [value]="userAge" 
+            (input)="updateUserAge($event)"
+            class="input-field"
+          />
+        </div>
+
+        <div class="component-preview">
+          <strong>Child Component Output:</strong>
+          <app-user-card 
+            [name]="userName"
+            [email]="userEmail"
+            [age]="userAge"
+          />
+        </div>
+      </div>
+
+      <div class="code-block">
+        <pre><code>// Child Component
+export class UserCardComponent &#123;
+  name = input.required&lt;string&gt;();
+  email = input&lt;string&gt;('no-email@example.com');
+  age = input&lt;number&gt;(0);
+&#125;
+
+// Parent Template
+&lt;app-user-card 
+  [name]="userName"
+  [email]="userEmail"
+  [age]="userAge"
+/&gt;</code></pre>
+      </div>
+    </div>
+
+    <!-- Demo 2 -->
+    <div class="demo-card">
+      <h3>Demo 2: Two-way Binding with model()</h3>
+      <p class="demo-description">
+        Use model() for two-way data binding between parent and child components.
+      </p>
+      
+      <div class="demo-content">
+        <div class="result-display">
+          <strong>Parent Count:</strong> {{ parentCount }}
+        </div>
+
+        <button class="btn btn-primary" (click)="incrementParent()">
+          Increment in Parent
+        </button>
+
+        <div class="component-preview">
+          <strong>Child Component:</strong>
+          <app-counter-child [(count)]="parentCount" />
+        </div>
+
+        <p class="info-text">
+          💡 Notice how clicking either button updates both parent and child!
+        </p>
+      </div>
+
+      <div class="code-block">
+        <pre><code>// Child Component
+export class CounterChildComponent &#123;
+  count = model.required&lt;number&gt;();
+  
+  increment(): void &#123;
+    this.count.update(v => v + 1); // Updates parent!
+  &#125;
+&#125;
+
+// Parent Template
+&lt;app-counter-child [(count)]="parentCount" /&gt;
+
+// Parent Component
+parentCount = 0;</code></pre>
+      </div>
+    </div>
+
+    <!-- Demo 3 -->
+    <div class="demo-card">
+      <h3>Demo 3: Comparison Table</h3>
+      <p class="demo-description">
+        Understanding the differences between traditional inputs and signal inputs.
+      </p>
+      
+      <div class="demo-content">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>@Input()</th>
+              <th>input()</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Syntax</td>
+              <td>Decorator-based</td>
+              <td>Function-based</td>
+            </tr>
+            <tr>
+              <td>Type Safety</td>
+              <td>Runtime only</td>
+              <td>Compile-time</td>
+            </tr>
+            <tr>
+              <td>Required Inputs</td>
+              <td>Manual checking</td>
+              <td>input.required()</td>
+            </tr>
+            <tr>
+              <td>Default Values</td>
+              <td>Property initializer</td>
+              <td>Function argument</td>
+            </tr>
+            <tr>
+              <td>Reactivity</td>
+              <td>OnChanges lifecycle</td>
+              <td>Native signal reactivity</td>
+            </tr>
+            <tr>
+              <td>Computed Values</td>
+              <td>Getters or methods</td>
+              <td>computed() signal</td>
+            </tr>
+            <tr>
+              <td>Two-way Binding</td>
+              <td>@Input + @Output</td>
+              <td>model()</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="summary-section">
+    <h2>📝 Key Takeaways</h2>
+    <div class="content-block">
+      <ul class="takeaways-list">
+        <li>Use <code>input()</code> instead of <code>@Input()</code> decorator</li>
+        <li><code>input.required&lt;T&gt;()</code> enforces required inputs at compile time</li>
+        <li><code>input&lt;T&gt;(defaultValue)</code> for optional inputs with defaults</li>
+        <li>Use <code>model()</code> for two-way binding (replaces @Input + @Output pattern)</li>
+        <li>Input signals work seamlessly with computed() and effect()</li>
+        <li>Read input signals by calling them as functions: <code>name()</code></li>
+        <li>Better type safety and developer experience than traditional inputs</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+

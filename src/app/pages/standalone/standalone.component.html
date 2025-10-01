@@ -1,0 +1,246 @@
+<div class="concept-page">
+  <header class="page-header">
+    <a routerLink="/" class="back-link">← Back to Home</a>
+    <h1>🎯 Standalone Components</h1>
+    <p class="lead">Build Angular apps without NgModules</p>
+  </header>
+
+  <section class="theory-section">
+    <h2>📚 What are Standalone Components?</h2>
+    <div class="content-block">
+      <p>
+        Standalone components are a modern way to build Angular applications without NgModules. 
+        They simplify the development experience and reduce boilerplate code.
+      </p>
+      
+      <h3>Key Concepts</h3>
+      <ul>
+        <li><strong>Self-contained:</strong> Components declare their own dependencies</li>
+        <li><strong>No NgModules:</strong> Eliminates the need for module configuration</li>
+        <li><strong>Direct Imports:</strong> Import what you need, when you need it</li>
+        <li><strong>Better DX:</strong> Simpler mental model and less boilerplate</li>
+      </ul>
+
+      <h3>Module-based vs Standalone</h3>
+      
+      <h4>Old Way (NgModule):</h4>
+      <pre><code>// app.module.ts
+@NgModule(&#123;
+  declarations: [
+    AppComponent,
+    HeaderComponent,
+    FooterComponent
+  ],
+  imports: [
+    BrowserModule,
+    CommonModule,
+    FormsModule,
+    RouterModule.forRoot(routes)
+  ],
+  providers: [],
+  bootstrap: [AppComponent]
+&#125;)
+export class AppModule &#123; &#125;
+
+// main.ts
+platformBrowserDynamic()
+  .bootstrapModule(AppModule);</code></pre>
+
+      <h4>New Way (Standalone):</h4>
+      <pre><code>// app.component.ts
+@Component(&#123;
+  selector: 'app-root',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterOutlet,
+    HeaderComponent,
+    FooterComponent
+  ],
+  templateUrl: './app.component.html'
+&#125;)
+export class AppComponent &#123; &#125;
+
+// main.ts
+bootstrapApplication(AppComponent, &#123;
+  providers: [
+    provideRouter(routes)
+  ]
+&#125;);</code></pre>
+
+      <h3>Creating a Standalone Component</h3>
+      <pre><code>import &#123; Component &#125; from '@angular/core';
+import &#123; CommonModule &#125; from '@angular/common';
+import &#123; FormsModule &#125; from '@angular/forms';
+
+@Component(&#123;
+  selector: 'app-user-profile',
+  standalone: true, // ← Mark as standalone
+  imports: [CommonModule, FormsModule], // ← Declare dependencies
+  template: `
+    &lt;div&gt;
+      &#64;if (user) {{ '{' }}
+        &lt;h2&gt;{{ '{{' }} user.name {{ '}}' }}&lt;/h2&gt;
+      {{ '}' }}
+    &lt;/div&gt;
+  `
+&#125;)
+export class UserProfileComponent &#123; &#125;</code></pre>
+
+      <h3>Benefits of Standalone Components</h3>
+      <ul>
+        <li>✅ <strong>Less Boilerplate:</strong> No need to create and maintain NgModules</li>
+        <li>✅ <strong>Clearer Dependencies:</strong> See exactly what each component uses</li>
+        <li>✅ <strong>Better Tree-shaking:</strong> Smaller production bundles</li>
+        <li>✅ <strong>Easier Testing:</strong> Test components in isolation</li>
+        <li>✅ <strong>Simpler Mental Model:</strong> Components are self-contained units</li>
+        <li>✅ <strong>Lazy Loading:</strong> Built-in support with loadComponent</li>
+      </ul>
+
+      <h3>Routing with Standalone Components</h3>
+      <pre><code>// app.routes.ts
+export const routes: Routes = [
+  &#123;
+    path: 'home',
+    loadComponent: () => 
+      import('./pages/home/home.component')
+        .then(m => m.HomeComponent)
+  &#125;,
+  &#123;
+    path: 'about',
+    loadComponent: () => 
+      import('./pages/about/about.component')
+        .then(m => m.AboutComponent)
+  &#125;
+];
+
+// main.ts
+bootstrapApplication(AppComponent, &#123;
+  providers: [
+    provideRouter(routes)
+  ]
+&#125;);</code></pre>
+
+      <h3>Providing Services</h3>
+      <pre><code>// Component-level
+@Component(&#123;
+  standalone: true,
+  providers: [UserService] // ← Component-level service
+&#125;)
+
+// Application-level
+bootstrapApplication(AppComponent, &#123;
+  providers: [
+    provideHttpClient(),
+    provideRouter(routes),
+    UserService // ← App-level service
+  ]
+&#125;);</code></pre>
+
+      <h3>Migration Path</h3>
+      <p>You can gradually migrate existing apps:</p>
+      <ol>
+        <li>New components as standalone</li>
+        <li>Gradually convert existing components</li>
+        <li>Mix standalone and module-based components</li>
+        <li>Eventually remove NgModules entirely</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <h2>🎮 Key Features</h2>
+
+    <div class="features-grid">
+      @for (feature of features; track feature.title) {
+        <div class="feature-card">
+          <div class="feature-icon">{{ feature.icon }}</div>
+          <h3>{{ feature.title }}</h3>
+          <p>{{ feature.description }}</p>
+        </div>
+      }
+    </div>
+
+    <div class="demo-card">
+      <h3>Migration Steps</h3>
+      <p class="demo-description">
+        Follow these steps to convert a component to standalone:
+      </p>
+
+      <div class="demo-content">
+        <ol class="migration-steps">
+          @for (step of migrationSteps; track $index; let i = $index) {
+            <li>
+              <span class="step-number">{{ i + 1 }}</span>
+              <span class="step-text">{{ step }}</span>
+            </li>
+          }
+        </ol>
+      </div>
+    </div>
+
+    <div class="demo-card">
+      <h3>This Entire Application!</h3>
+      <p class="demo-description">
+        This POC application is built entirely with standalone components! 
+        Check out the code to see how everything works together without NgModules.
+      </p>
+
+      <div class="demo-content">
+        <div class="code-preview">
+          <h4>app.ts (Main Component)</h4>
+          <pre><code>@Component(&#123;
+  selector: 'app-root',
+  imports: [RouterOutlet],
+  templateUrl: './app.html',
+  styleUrl: './app.scss'
+&#125;)
+export class App &#123;&#125;</code></pre>
+
+          <h4>main.ts (Bootstrap)</h4>
+          <pre><code>bootstrapApplication(App, appConfig)
+  .catch((err) => console.error(err));</code></pre>
+
+          <h4>app.config.ts (Configuration)</h4>
+          <pre><code>export const appConfig: ApplicationConfig = &#123;
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideZoneChangeDetection(&#123; eventCoalescing: true &#125;),
+    provideRouter(routes)
+  ]
+&#125;;</code></pre>
+
+          <h4>app.routes.ts (Routing)</h4>
+          <pre><code>export const routes: Routes = [
+  &#123;
+    path: '',
+    loadComponent: () => 
+      import('./pages/home/home.component')
+        .then(m => m.HomeComponent)
+  &#125;,
+  // ... more routes
+];</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="summary-section">
+    <h2>📝 Key Takeaways</h2>
+    <div class="content-block">
+      <ul class="takeaways-list">
+        <li>Standalone components eliminate the need for NgModules</li>
+        <li>Add <code>standalone: true</code> to component decorator</li>
+        <li>Use <code>imports</code> array to declare dependencies directly</li>
+        <li>Bootstrap with <code>bootstrapApplication()</code> instead of NgModule</li>
+        <li>Use <code>loadComponent</code> for lazy-loaded routes</li>
+        <li>Provide services in component or application config</li>
+        <li>Can mix standalone and module-based components during migration</li>
+        <li>Results in cleaner code, better tree-shaking, and improved DX</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+

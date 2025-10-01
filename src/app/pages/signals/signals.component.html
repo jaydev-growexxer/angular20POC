@@ -1,0 +1,303 @@
+<div class="concept-page">
+  <header class="page-header">
+    <a routerLink="/" class="back-link">← Back to Home</a>
+    <h1>📡 Signals</h1>
+    <p class="lead">Angular's new reactive primitive for fine-grained reactivity</p>
+  </header>
+
+  <section class="theory-section">
+    <h2>📚 What are Signals?</h2>
+    <div class="content-block">
+      <p>
+        Signals are a new reactive primitive introduced in Angular 16+ that provide a way to manage state and 
+        reactivity in your applications. They are a simpler, more performant alternative to RxJS for many use cases.
+      </p>
+      
+      <h3>Key Concepts</h3>
+      <ul>
+        <li><strong>Reactive State:</strong> Signals automatically track dependencies and notify consumers when values change</li>
+        <li><strong>Fine-grained Reactivity:</strong> Only components that use specific signals re-render when those signals change</li>
+        <li><strong>Type Safety:</strong> Full TypeScript support with proper typing</li>
+        <li><strong>Performance:</strong> More efficient than Zone.js-based change detection</li>
+      </ul>
+
+      <h3>Creating Signals</h3>
+      <pre><code>import &#123; signal &#125; from '@angular/core';
+
+// Create a signal with initial value
+const count = signal(0);
+
+// Create a signal with object
+const user = signal(&#123;
+  name: 'John',
+  age: 30
+&#125;);</code></pre>
+
+      <h3>Reading Signal Values</h3>
+      <pre><code>// To read a signal value, call it as a function
+const currentCount = count();
+console.log(currentCount); // 0
+
+const currentUser = user();
+console.log(currentUser.name); // 'John'</code></pre>
+
+      <h3>Updating Signals</h3>
+      <p>There are two ways to update signals:</p>
+      
+      <h4>1. Using set() - Replace the entire value</h4>
+      <pre><code>count.set(5); // Sets count to 5
+user.set(&#123; name: 'Jane', age: 25 &#125;);</code></pre>
+
+      <h4>2. Using update() - Update based on current value</h4>
+      <pre><code>count.update(value => value + 1); // Increment by 1
+user.update(current => (&#123; ...current, age: current.age + 1 &#125;));</code></pre>
+
+      <h3>Signals in Templates</h3>
+      <pre><code>&lt;div&gt;
+  &lt;!-- Call the signal as a function in templates --&gt;
+  &lt;p&gt;Count: &#123;&#123; count() &#125;&#125;&lt;/p&gt;
+  &lt;p&gt;User: &#123;&#123; user().name &#125;&#125; (&#123;&#123; user().age &#125;&#125; years old)&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+
+      <h3>Benefits of Signals</h3>
+      <ul>
+        <li>✅ <strong>Simpler API:</strong> Easier to understand than RxJS for basic state management</li>
+        <li>✅ <strong>Better Performance:</strong> Fine-grained updates reduce unnecessary re-renders</li>
+        <li>✅ <strong>No Subscriptions:</strong> No need to manage subscriptions and unsubscribe</li>
+        <li>✅ <strong>Type Safe:</strong> Full TypeScript support with inference</li>
+        <li>✅ <strong>Synchronous:</strong> No async/await complexity for simple state</li>
+      </ul>
+
+      <h3>When to Use Signals</h3>
+      <ul>
+        <li>Component-local state management</li>
+        <li>Form state and validation</li>
+        <li>UI state (loading, errors, etc.)</li>
+        <li>Derived state (computed values)</li>
+        <li>Simple reactive patterns</li>
+      </ul>
+
+      <h3>When to Use RxJS Instead</h3>
+      <ul>
+        <li>Complex async operations</li>
+        <li>Stream transformations</li>
+        <li>Time-based operations (debounce, throttle)</li>
+        <li>Multiple async sources that need combining</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <h2>🎮 Interactive Demos</h2>
+
+    <!-- Demo 1: Basic Counter -->
+    <div class="demo-card">
+      <h3>Demo 1: Basic Counter Signal</h3>
+      <p class="demo-description">
+        A simple counter demonstrating the basic signal operations: read, set, and update.
+      </p>
+      
+      <div class="demo-content">
+        <div class="result-display">
+          <span class="result-label">Current Count:</span>
+          <span class="result-value">{{ count() }}</span>
+        </div>
+        
+        <div class="button-group">
+          <button class="btn btn-danger" (click)="decrement()">- Decrement</button>
+          <button class="btn btn-primary" (click)="increment()">+ Increment</button>
+          <button class="btn btn-secondary" (click)="reset()">Reset</button>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <pre><code>// Component code
+count = signal(0);
+
+increment(): void &#123;
+  this.count.update(value => value + 1);
+&#125;
+
+decrement(): void &#123;
+  this.count.update(value => value - 1);
+&#125;
+
+reset(): void &#123;
+  this.count.set(0);
+&#125;</code></pre>
+      </div>
+    </div>
+
+    <!-- Demo 2: Object Signal -->
+    <div class="demo-card">
+      <h3>Demo 2: Object Signal</h3>
+      <p class="demo-description">
+        Managing complex state with object signals. Note how we use the spread operator to create new objects.
+      </p>
+      
+      <div class="demo-content">
+        <div class="result-display">
+          <div><strong>Name:</strong> {{ user().name }}</div>
+          <div><strong>Age:</strong> {{ user().age }}</div>
+          <div><strong>Email:</strong> {{ user().email }}</div>
+        </div>
+        
+        <div class="form-group">
+          <label>Name:</label>
+          <input 
+            type="text" 
+            [value]="user().name" 
+            (input)="updateUserName($event)"
+            class="input-field"
+          />
+        </div>
+        
+        <div class="form-group">
+          <label>Age:</label>
+          <input 
+            type="number" 
+            [value]="user().age" 
+            (input)="updateUserAge($event)"
+            class="input-field"
+          />
+        </div>
+      </div>
+
+      <div class="code-block">
+        <pre><code>// Component code
+user = signal(&#123;
+  name: 'John Doe',
+  age: 30,
+  email: 'john@example.com'
+&#125;);
+
+updateUserName(event: Event): void &#123;
+  const input = event.target as HTMLInputElement;
+  // Use update() with spread operator to maintain immutability
+  this.user.update(user => (&#123; ...user, name: input.value &#125;));
+&#125;</code></pre>
+      </div>
+    </div>
+
+    <!-- Demo 3: Multiple Signals -->
+    <div class="demo-card">
+      <h3>Demo 3: Multiple Independent Signals</h3>
+      <p class="demo-description">
+        Each signal updates independently. Change one signal without affecting others.
+      </p>
+      
+      <div class="demo-content">
+        <div class="result-display">
+          <div><strong>Full Name:</strong> {{ firstName() }} {{ lastName() }}</div>
+          <div><strong>Likes:</strong> ❤️ {{ likes() }}</div>
+        </div>
+        
+        <div class="form-group">
+          <label>First Name:</label>
+          <input 
+            type="text" 
+            [value]="firstName()" 
+            (input)="updateFirstName($event)"
+            class="input-field"
+          />
+        </div>
+        
+        <div class="form-group">
+          <label>Last Name:</label>
+          <input 
+            type="text" 
+            [value]="lastName()" 
+            (input)="updateLastName($event)"
+            class="input-field"
+          />
+        </div>
+        
+        <button class="btn btn-primary" (click)="addLike()">❤️ Like</button>
+      </div>
+
+      <div class="code-block">
+        <pre><code>// Component code
+firstName = signal('Jane');
+lastName = signal('Smith');
+likes = signal(0);
+
+// Each signal is independent
+updateFirstName(event: Event): void &#123;
+  const input = event.target as HTMLInputElement;
+  this.firstName.set(input.value);
+&#125;</code></pre>
+      </div>
+    </div>
+
+    <!-- Demo 4: Array Signal -->
+    <div class="demo-card">
+      <h3>Demo 4: Array Signal</h3>
+      <p class="demo-description">
+        Managing array state with signals. Add and remove items from the list.
+      </p>
+      
+      <div class="demo-content">
+        <div class="result-display">
+          <strong>Items in list: {{ items().length }}</strong>
+          <ul class="items-list">
+            @for (item of items(); track item; let i = $index) {
+              <li>
+                {{ item }}
+                <button class="btn-small btn-danger" (click)="removeItem(i)">✕</button>
+              </li>
+            }
+          </ul>
+        </div>
+        
+        <div class="form-group">
+          <label>Add New Item:</label>
+          <div class="input-group">
+            <input 
+              type="text" 
+              [value]="newItem()" 
+              (input)="updateNewItem($event)"
+              (keyup.enter)="addItem()"
+              placeholder="Enter item name"
+              class="input-field"
+            />
+            <button class="btn btn-primary" (click)="addItem()">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <pre><code>// Component code
+items = signal&lt;string[]&gt;(['Apple', 'Banana', 'Orange']);
+newItem = signal('');
+
+addItem(): void &#123;
+  if (this.newItem().trim()) &#123;
+    // Create new array with spread operator
+    this.items.update(items => [...items, this.newItem()]);
+    this.newItem.set('');
+  &#125;
+&#125;
+
+removeItem(index: number): void &#123;
+  this.items.update(items => items.filter((_, i) => i !== index));
+&#125;</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="summary-section">
+    <h2>📝 Key Takeaways</h2>
+    <div class="content-block">
+      <ul class="takeaways-list">
+        <li>Signals provide a simple, reactive way to manage state in Angular</li>
+        <li>Use <code>signal()</code> to create, call the signal to read, <code>set()</code> to replace, and <code>update()</code> to modify</li>
+        <li>Signals automatically track dependencies and trigger updates only where needed</li>
+        <li>Always maintain immutability when updating objects and arrays</li>
+        <li>Signals work seamlessly in templates - just call them as functions</li>
+        <li>Choose signals for simple state, RxJS for complex async operations</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+
